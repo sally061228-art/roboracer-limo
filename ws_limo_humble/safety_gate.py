@@ -36,10 +36,10 @@ class SafetyGate(Node):
         dp('min_points', 3)        # 잡음 무시: 이 개수 이상 점이 모여 있어야 물체로 인정
         dp('scan_timeout', 0.5)    # 라이다가 이 시간 넘게 안 오면 안전하게 정지 [s]
         # ----- v7: 막히면 옆으로 비켜가기 → 그래도 막히면 후진 -----
-        dp('creep_speed', 0.15)    # 옆으로 비켜갈 때 속도 [m/s]
-        dp('max_steer', 0.45)      # 최대 조향각 [rad] (LIMO 애커만)
+        dp('creep_speed', 0.10)    # 옆으로 비켜갈 때 속도 [m/s]
+        dp('max_steer', 0.30)      # 최대 조향각 [rad] (LIMO 애커만)
         dp('wheelbase', 0.20)      # 축간거리 [m]
-        dp('side_clear', 0.25)     # 끝까지 꺾은 길이 이만큼 비어 있으면 그쪽으로 비켜감 [m]
+        dp('side_clear', 0.40)     # 끝까지 꺾은 길이 이만큼 비어 있으면 그쪽으로 비켜감 [m]
         dp('back_after', 0.5)      # 양옆도 막혀 정지한 뒤 이 시간이 지나면 후진 [s]
         dp('back_time', 1.2)       # 한 번 후진하는 시간 [s]
         dp('back_speed', 0.20)     # 후진 속도 [m/s] (0.2 × 1.2초 ≈ 24 cm)
