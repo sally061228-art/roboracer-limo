@@ -30,7 +30,7 @@ else
   echo "[up] 2/5 /odom 없음 (LIMO 1: 원래 드라이버 유지)  !!! ros2 topic list 확인 !!!"
 fi
 ACK=$(ros2 topic info /limo/ack_cmd 2>/dev/null | awk '/Subscription count/{print $3}')
-if [ "${ACK:-0}" != "0" ]; then bg cmd2ack python3 cmd2ack.py; echo "[up]     /cmd_vel → /limo/ack_cmd 변환 켬"; fi
+if [ "${ACK:-0}" != "0" ] || pgrep -f limo_ackerman_base >/dev/null; then bg cmd2ack python3 cmd2ack.py; echo "[up]     /cmd_vel → /limo/ack_cmd 변환 켬"; fi
 # 드라이버가 /odom 토픽만 내고 odom→base_link TF를 안 보내는 로봇이면 직접 보냄
 if ! timeout 5 ros2 topic echo /tf 2>/dev/null | grep -q "frame_id: odom"; then
   bg odomtf python3 odom_tf.py; echo "[up]     odom TF 없음 → odom_tf.py로 직접 발행"; sleep 2

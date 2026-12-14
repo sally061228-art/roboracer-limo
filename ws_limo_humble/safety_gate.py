@@ -27,6 +27,8 @@ class SafetyGate(Node):
         dp('front', 0.23)          # base_link에서 차 앞 끝까지 [m] (범퍼 0.17 + 스펀지 0.05 + 여유)
         dp('self_range', 0.15)     # 라이다에서 이 거리 안의 점은 차 자신(스펀지 등)으로 보고 무시 [m]
         dp('half_width', 0.13)     # 차 반폭 + 여유 [m] (이 폭 안의 점만 길 위의 물체로 봄)
+        dp('half_width_turn', 0.09) # v5: 코너(핸들 꺾음)에서는 폭을 좁혀 안쪽 벽을 장애물로 안 봄 [m]
+        dp('turn_max_angle', 1.0)  # v5: 코너에서 곡선 길을 이 각도[rad]까지만 검사 (반바퀴 전체 X)
         dp('stop_dist', 0.12)      # 앞 끝에서 이 거리 안에 물체 → 정지 [m] (0.25 → 0.12)
         dp('stop_per_speed', 0.3)  # 속도 1 m/s마다 정지거리를 이만큼 늘림 [m] (0.5 → 0.3)
         dp('slow_dist', 0.5)       # 이 거리 안이면 비례 감속 [m] (0.8 → 0.5)
@@ -87,12 +89,13 @@ class SafetyGate(Node):
             on_path = (x > front) & (np.abs(y) < hw)
             dist = x - front
         else:                                # 반지름 R인 원 위를 감 (원 중심 (0, R))
+            hw = self.p('half_width_turn')
             R = 1.0 / k
             dx, dy = x, y - R
             lateral = np.abs(np.hypot(dx, dy) - R)            # 원(길 가운데 선)에서 떨어진 거리
             a = np.mod(np.arctan2(dy, dx) + math.pi / 2, 2 * math.pi)  # 출발점부터 돈 각도
             dist = a * R - front                               # 호 길이 - 앞범퍼 거리
-            on_path = (lateral < hw) & (a < math.pi) & (dist > 0)
+            on_path = (lateral < hw) & (a < self.p('turn_max_angle')) & (dist > 0) & (x > 0)
         d = np.sort(dist[on_path])
         n = int(self.p('min_points'))
         return float(d[n - 1]) if len(d) >= n else math.inf

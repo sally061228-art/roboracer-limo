@@ -131,9 +131,9 @@ controller_server:
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
       desired_linear_vel: 1.0
-      lookahead_dist: 0.6
+      lookahead_dist: 0.8
       min_lookahead_dist: 0.3
-      max_lookahead_dist: 0.9
+      max_lookahead_dist: 1.2
       lookahead_time: 1.5
       transform_tolerance: 0.1
       use_velocity_scaled_lookahead_dist: true
