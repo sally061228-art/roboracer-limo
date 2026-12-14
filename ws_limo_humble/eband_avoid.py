@@ -393,7 +393,7 @@ class EBandAvoid(Node):
         dp = self.declare_parameter
         dp('base_frame', 'base_link')
         # global path (eband_planner.py와 같음)
-        dp('inflate', 0.18); dp('eb_iters', 300); dp('eb_alpha', 0.25); dp('eb_beta', 0.04)
+        dp('inflate', 0.14); dp('eb_iters', 300); dp('eb_alpha', 0.25); dp('eb_beta', 0.04)
         dp('eb_rho0', 0.45); dp('min_clear', 0.15)
         # 장애물 인식
         dp('scan_range', 4.0)     # 이 거리 안의 스캔 점만 사용 [m]

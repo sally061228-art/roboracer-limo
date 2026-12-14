@@ -39,7 +39,7 @@ class SafetyGate(Node):
         dp('creep_speed', 0.10)    # 옆으로 비켜갈 때 속도 [m/s]
         dp('max_steer', 0.30)      # 최대 조향각 [rad] (LIMO 애커만)
         dp('wheelbase', 0.20)      # 축간거리 [m]
-        dp('side_clear', 0.40)     # 끝까지 꺾은 길이 이만큼 비어 있으면 그쪽으로 비켜감 [m]
+        dp('side_clear', 99.0)     # 끝까지 꺾은 길이 이만큼 비어 있으면 그쪽으로 비켜감 [m]
         dp('back_after', 0.5)      # 양옆도 막혀 정지한 뒤 이 시간이 지나면 후진 [s]
         dp('back_time', 1.2)       # 한 번 후진하는 시간 [s]
         dp('back_speed', 0.20)     # 후진 속도 [m/s] (0.2 × 1.2초 ≈ 24 cm)
