@@ -35,12 +35,22 @@ class SafetyGate(Node):
         dp('min_scale', 0.3)       # 감속할 때 최소 속도 비율
         dp('min_points', 3)        # 잡음 무시: 이 개수 이상 점이 모여 있어야 물체로 인정
         dp('scan_timeout', 0.5)    # 라이다가 이 시간 넘게 안 오면 안전하게 정지 [s]
+        # ----- v6: 앞이 완전히 막히면 짧게 자동 후진 -----
+        dp('back_after', 1.5)      # 앞이 막혀 정지한 채로 이 시간이 지나면 후진 [s]
+        dp('back_time', 0.6)       # 한 번 후진하는 시간 [s]
+        dp('back_speed', 0.15)     # 후진 속도 [m/s]
+        dp('back_turn', 0.6)       # 후진하면서 가려던 쪽으로 머리 돌리기 [rad/s]
+        dp('rear', 0.20)           # base_link에서 차 뒤 끝까지 [m]
+        dp('rear_clear', 0.20)     # 뒤로 이 거리 안에 물체가 보이면 후진 안 함 [m]
         self.p = lambda n: self.get_parameter(n).value
 
         self.pts = None            # base_link 기준 라이다 점 (N,2)
         self.scan_wall = 0.0       # 마지막 라이다 수신 시각 (벽시계)
         self.laser_tf = None       # laser_link → base_link 고정 변환 (x, y, yaw)
         self.state = ''
+        self.blocked_since = None
+        self.back_until = 0.0
+        self.back_w = 0.0
         self.tf_buf = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buf, self)
 
@@ -100,11 +110,24 @@ class SafetyGate(Node):
         n = int(self.p('min_points'))
         return float(d[n - 1]) if len(d) >= n else math.inf
 
+    # ------------------------------------------------ 뒤쪽이 비었는지
+    def rear_clear(self):
+        if self.pts is None or len(self.pts) == 0:
+            return True
+        x, y = self.pts[:, 0], self.pts[:, 1]
+        rear, hw = self.p('rear'), self.p('half_width')
+        behind = (x < -rear) & (x > -rear - self.p('rear_clear')) & (np.abs(y) < hw)
+        return int(np.count_nonzero(behind)) < int(self.p('min_points'))
+
     # ------------------------------------------------ 속도 검사 후 내보내기
     def on_cmd(self, t):
         v, w = t.linear.x, t.angular.z
         out = Twist()
         now = self.get_clock().now().nanoseconds * 1e-9
+        if now < self.back_until:             # 후진 중
+            out.linear.x, out.angular.z = -self.p('back_speed'), self.back_w
+            self.pub.publish(out)
+            return
         if v > 0.01:
             if now - self.scan_wall > self.p('scan_timeout'):
                 self.set_state('정지 (라이다 끊김)')
@@ -114,9 +137,18 @@ class SafetyGate(Node):
             stop = self.p('stop_dist') + self.p('stop_per_speed') * v
             slow = max(self.p('slow_dist'), stop + 0.05)
             if d < stop:
-                self.set_state(f'정지 (앞 {d:.2f} m)')
+                if self.blocked_since is None:
+                    self.blocked_since = now
+                if now - self.blocked_since > self.p('back_after') and self.rear_clear():
+                    self.back_w = math.copysign(self.p('back_turn'), w if abs(w) > 0.05 else 1.0)
+                    self.back_until = now + self.p('back_time')
+                    self.blocked_since = None
+                    self.set_state('후진 (앞이 막힘)')
+                else:
+                    self.set_state(f'정지 (앞 {d:.2f} m)')
                 self.pub.publish(out)
                 return
+            self.blocked_since = None
             if d < slow:
                 scale = max(self.p('min_scale'), (d - stop) / (slow - stop))
                 v, w = v * scale, w * scale   # 곡률(조향)은 그대로, 속도만 줄임

@@ -403,11 +403,11 @@ class EBandAvoid(Node):
         dp('obs_decay', 0.85)     # 스캔마다 누적값 감쇠
         # 충돌 검사 / local path
         dp('check_len', 2.5)      # 앞쪽 몇 m를 검사할지 (4.0 → 2.5: 너무 멀리서부터 피하지 않게)
-        dp('obs_clear', 0.15)     # 경로-장애물 거리가 이보다 작으면 충돌 (0.20 → 0.15)
-        dp('obs_inflate', 0.18)   # local A*에서 장애물 주변 못 가는 거리 (0.22 → 0.18)
+        dp('obs_clear', 0.13)     # 경로-장애물 거리가 이보다 작으면 충돌 (0.20 → 0.15)
+        dp('obs_inflate', 0.14)   # local A*에서 장애물 주변 못 가는 거리 (0.22 → 0.18)
         dp('local_inflate', 0.17) # local A*에서 벽 주변 못 가는 거리
         dp('rejoin', 1.5)         # 장애물 뒤 몇 m에서 원래 경로로 합류
-        dp('obs_depth', 0.45)     # LiDAR에 보이는 앞면 뒤쪽까지 장애물로 채움 [m]
+        dp('obs_depth', 0.30)     # LiDAR에 보이는 앞면 뒤쪽까지 장애물로 채움 [m]
         dp('q1_speed', 0.50)      # Q1 목표 최고속도 [m/s]
         dp('slow_speed', 0.30)    # Q2 장애물 근접 구간 최고속도 [m/s]
         dp('slow_distance', 0.5)  # 장애물과 이 거리 안일 때만 감속 [m] (0.8 → 0.5)
