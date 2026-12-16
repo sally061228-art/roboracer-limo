@@ -1,12 +1,12 @@
 # 스마트모빌리티공학실험1 기말 실행 방법 — 12253428 김솔잎
 
-- 코드: https://github.com/solip0442/roboracer-limo (ws_limo_humble)
-- 도커 이미지: solip0442/roboracer-limo:latest (조교 이미지 yspark98/limo1_humble 기반 + Nav2, arm64)
+- 코드: https://github.com/sally061228-art/roboracer-limo (ws_limo_humble)
+- 도커 이미지: eun1234/roboracer-limo:latest (조교 이미지 yspark98/limo1_humble 기반 + Nav2, arm64)
 - 코드 폴더는 컨테이너에 그대로 연결되므로, 코드만 바뀌면 이미지를 다시 받을 필요 없음
 
 ## 1. 준비 (경기 30분 전, Wi-Fi 켠 상태, LIMO 화면 터미널)
 ```
-cd ~ && git clone https://github.com/solip0442/roboracer-limo.git && cd roboracer-limo && ./start.sh
+cd ~ && git clone https://github.com/sally061228-art/roboracer-limo.git && cd roboracer-limo && ./start.sh
 ```
 - start.sh: 이미지 받기 → 다른 컨테이너 끄기 → 우리 컨테이너 안에서 up.sh
 - up.sh: 센서·드라이버·odom TF·위치추정·안전 게이트·컨트롤러·rviz 자동 실행 (control_mode=1 확인)

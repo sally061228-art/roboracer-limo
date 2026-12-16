@@ -3,7 +3,7 @@
 # 사용: ./start.sh            (도커로 실행 - 시험 방식)
 #       ./start.sh native     (도커 없이 바로 - 연습용)
 WS="$(cd "$(dirname "$0")" && pwd)/ws_limo_humble"
-IMG=solip0442/roboracer-limo:latest
+IMG=eun1234/roboracer-limo:latest
 if [ "$1" = native ]; then
   cd "$WS" && ./up.sh && exec bash
 fi
